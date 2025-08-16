@@ -55,10 +55,6 @@ chroma_db/
 
 # Uploads
 uploads/
-*.pdf
-*.docx
-*.doc
-*.txt
 
 # IDE
 .vscode/
