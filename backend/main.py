@@ -137,13 +137,22 @@ async def delete_document(filename: str):
         file_path = upload_dir / filename
         
         if file_path.exists():
+            # Delete from filesystem
             file_path.unlink()
-            # Note: ChromaDB doesn't have easy document deletion by source
-            # In production, you'd want to implement this properly
-            return {"message": f"Document {filename} deleted successfully"}
+            
+            # Delete from vector store
+            deleted_count = vector_store.delete_documents_by_source(filename)
+            
+            return {
+                "message": f"Document {filename} deleted successfully",
+                "vector_chunks_removed": deleted_count
+            }
         else:
             raise HTTPException(status_code=404, detail="Document not found")
             
+    except HTTPException:
+        # Re-raise HTTPExceptions (like 404) without wrapping them
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

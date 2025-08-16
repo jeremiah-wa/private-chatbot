@@ -94,3 +94,27 @@ class VectorStoreService:
             name=self.collection.name,
             embedding_function=self.embedding_function
         )
+    
+    def delete_documents_by_source(self, source_filename: str) -> int:
+        """Delete all documents with matching source filename"""
+        try:
+            # Get all documents in the collection
+            all_docs = self.collection.get()
+            
+            # Find IDs of documents with matching source
+            ids_to_delete = []
+            if all_docs['metadatas']:
+                for i, metadata in enumerate(all_docs['metadatas']):
+                    if metadata and metadata.get('source', '').endswith(source_filename):
+                        ids_to_delete.append(all_docs['ids'][i])
+            
+            # Delete the matching documents
+            if ids_to_delete:
+                self.collection.delete(ids=ids_to_delete)
+                return len(ids_to_delete)
+            
+            return 0
+            
+        except Exception as e:
+            print(f"Error deleting documents by source: {e}")
+            return 0
