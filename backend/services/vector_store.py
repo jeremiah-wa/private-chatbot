@@ -5,8 +5,19 @@ from typing import List, Optional
 import os
 from pathlib import Path
 
+# Disable ChromaDB telemetry completely
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+
+class CustomEmbeddingFunction:
+    def __init__(self, model_name: str):
+        self.model = SentenceTransformer(model_name)
+    
+    def __call__(self, input: List[str]) -> List[List[float]]:
+        embeddings = self.model.encode(input)
+        return embeddings.tolist()
+
 class VectorStoreService:
-    def __init__(self, collection_name: str = "documents", persist_directory: str = "./chroma_db"):
+    def __init__(self, collection_name: str = "documents", persist_directory: str = "./chroma_db", embedding_model: str = "all-MiniLM-L6-v2"):
         """Initialize ChromaDB with local persistence"""
         self.persist_directory = Path(persist_directory)
         self.persist_directory.mkdir(exist_ok=True)
@@ -20,25 +31,20 @@ class VectorStoreService:
             )
         )
         
-        # Initialize embedding model (runs locally)
-        self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+        # Initialize embedding function with proper interface
+        self.embedding_function = CustomEmbeddingFunction(embedding_model)
         
         # Get or create collection
         try:
             self.collection = self.client.get_collection(
                 name=collection_name,
-                embedding_function=self._embedding_function
+                embedding_function=self.embedding_function
             )
         except:
             self.collection = self.client.create_collection(
                 name=collection_name,
-                embedding_function=self._embedding_function
+                embedding_function=self.embedding_function
             )
-    
-    def _embedding_function(self, texts: List[str]) -> List[List[float]]:
-        """Custom embedding function using SentenceTransformers"""
-        embeddings = self.embedding_model.encode(texts)
-        return embeddings.tolist()
     
     def add_documents(self, documents: List[dict]):
         """Add documents to the vector store"""
@@ -86,5 +92,5 @@ class VectorStoreService:
         self.client.delete_collection(self.collection.name)
         self.collection = self.client.create_collection(
             name=self.collection.name,
-            embedding_function=self._embedding_function
+            embedding_function=self.embedding_function
         )
