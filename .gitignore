@@ -55,6 +55,7 @@ chroma_db/
 
 # Uploads
 uploads/
+test_uploads/
 
 # IDE
 .vscode/
