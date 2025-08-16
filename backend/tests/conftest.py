@@ -10,6 +10,12 @@ import os
 os.environ["CHROMA_PERSIST_DIRECTORY"] = "./tests/test_chroma_db"
 os.environ["UPLOAD_DIRECTORY"] = "./tests/test_uploads"
 
+# Ensure test directories exist before importing main
+test_upload_dir = Path("./tests/test_uploads")
+test_chroma_dir = Path("./tests/test_chroma_db")
+test_upload_dir.mkdir(parents=True, exist_ok=True)
+test_chroma_dir.mkdir(parents=True, exist_ok=True)
+
 from main import app
 
 @pytest.fixture
