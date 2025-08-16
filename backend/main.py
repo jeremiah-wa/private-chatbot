@@ -6,25 +6,39 @@ import uvicorn
 import os
 from pathlib import Path
 
+from config import Config
 from services.vector_store import VectorStoreService
 from services.llm_service import LLMService
 from services.document_processor import DocumentProcessor
+
+# Ensure required directories exist
+Config.ensure_directories()
 
 app = FastAPI(title="Private Chatbot API", version="1.0.0")
 
 # CORS middleware for frontend communication
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=Config.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Initialize services
-vector_store = VectorStoreService()
-llm_service = LLMService()
-doc_processor = DocumentProcessor()
+vector_store = VectorStoreService(
+    collection_name=Config.COLLECTION_NAME,
+    persist_directory=Config.CHROMA_PERSIST_DIRECTORY,
+    embedding_model=Config.EMBEDDING_MODEL
+)
+llm_service = LLMService(
+    model_name=Config.DEFAULT_MODEL,
+    base_url=Config.OLLAMA_BASE_URL
+)
+doc_processor = DocumentProcessor(
+    chunk_size=Config.CHUNK_SIZE,
+    chunk_overlap=Config.CHUNK_OVERLAP
+)
 
 # Pydantic models
 class ChatMessage(BaseModel):
@@ -73,7 +87,7 @@ async def upload_document(file: UploadFile = File(...)):
     """Upload and process documents for RAG"""
     try:
         # Save uploaded file
-        upload_dir = Path("uploads")
+        upload_dir = Config.UPLOAD_DIRECTORY
         upload_dir.mkdir(exist_ok=True)
         
         file_path = upload_dir / file.filename
@@ -97,7 +111,7 @@ async def upload_document(file: UploadFile = File(...)):
 async def list_documents():
     """List all uploaded documents"""
     try:
-        upload_dir = Path("uploads")
+        upload_dir = Config.UPLOAD_DIRECTORY
         if not upload_dir.exists():
             return []
         
@@ -119,7 +133,7 @@ async def list_documents():
 async def delete_document(filename: str):
     """Delete a document and remove from vector store"""
     try:
-        upload_dir = Path("uploads")
+        upload_dir = Config.UPLOAD_DIRECTORY
         file_path = upload_dir / filename
         
         if file_path.exists():
@@ -143,4 +157,4 @@ async def health_check():
     }
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host=Config.API_HOST, port=Config.API_PORT)
