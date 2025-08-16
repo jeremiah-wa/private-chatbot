@@ -7,8 +7,8 @@ from unittest.mock import Mock, patch, AsyncMock
 import os
 
 # Set test environment variables
-os.environ["CHROMA_PERSIST_DIRECTORY"] = "./test_chroma_db"
-os.environ["UPLOAD_DIRECTORY"] = "./test_uploads"
+os.environ["CHROMA_PERSIST_DIRECTORY"] = "./backend/tests/test_chroma_db"
+os.environ["UPLOAD_DIRECTORY"] = "./backend/tests/test_uploads"
 
 from main import app
 
