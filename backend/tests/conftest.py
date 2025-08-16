@@ -7,8 +7,8 @@ from unittest.mock import Mock, patch, AsyncMock
 import os
 
 # Set test environment variables
-os.environ["CHROMA_PERSIST_DIRECTORY"] = "./backend/tests/test_chroma_db"
-os.environ["UPLOAD_DIRECTORY"] = "./backend/tests/test_uploads"
+os.environ["CHROMA_PERSIST_DIRECTORY"] = "./tests/test_chroma_db"
+os.environ["UPLOAD_DIRECTORY"] = "./tests/test_uploads"
 
 from main import app
 
@@ -35,7 +35,7 @@ def cleanup_test_dirs():
     """Cleanup test directories after tests"""
     yield
     # Cleanup test directories with error handling
-    test_dirs = ["./test_chroma_db", "./test_uploads"]
+    test_dirs = ["./tests/test_chroma_db", "./tests/test_uploads"]
     for dir_path in test_dirs:
         if Path(dir_path).exists():
             try:
